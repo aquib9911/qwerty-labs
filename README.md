@@ -1,5 +1,7 @@
 # Qwerty Labs — interactive grid portfolio
 
+**Live site:** https://aquib9911.github.io/qwerty-labs/
+
 Motion/interaction study modelled on a curved, pannable "bird's-eye" portfolio grid.
 All branding, copy, projects and tile artwork are original placeholders (tiles are drawn procedurally in `art.js`).
 
