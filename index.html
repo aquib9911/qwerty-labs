@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Qwerty Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500&family=Instrument+Serif:ital@0;1&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body class="is-loading">
+
+  <!-- Floating brand: centre of screen during the intro, docks into the header -->
+  <a id="brand" href="#/" aria-label="Qwerty Labs home">
+    <span class="b-base"><span class="logo-sans">Qwerty</span><span class="logo-serif">Labs</span></span>
+    <span class="b-warm" aria-hidden="true"><span class="logo-sans">Qwerty</span><span class="logo-serif">Labs</span></span>
+  </a>
+
+  <!-- WebGL stage -->
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div class="stage-dim"></div>
+  </div>
+  <!-- Hover label for the cluster under the pointer -->
+  <div id="hl" aria-hidden="true"><div class="hl-in">
+    <div class="hl-line"><span class="hl-idx mono"></span><span class="hl-name"></span></div>
+    <div class="hl-line"><span class="hl-meta mono"></span></div>
+  </div></div>
+  <div id="coord-l" class="coord mono">19.076090</div>
+  <div id="coord-r" class="coord mono">72.877426</div>
+
+  <!-- Header -->
+  <header id="hdr">
+    <div class="h-cell h-nav h-nav-l">
+      <a href="#/" class="nav-link" data-route="home"><span>Home</span></a>
+      <a href="#/about" class="nav-link" data-route="about"><span>About</span></a>
+    </div>
+    <div class="h-cell h-b1"></div>
+    <div class="h-cell h-logo" aria-hidden="true"></div>
+    <div class="h-cell h-b2"></div>
+    <div class="h-cell h-nav h-nav-r">
+      <a href="#" class="nav-link" data-ext><span>Insta</span></a>
+      <a href="#" class="nav-link" data-ext><span>Link</span></a>
+    </div>
+
+    <div class="h-cell h-mascot">
+      <button class="mascot" aria-label="Say hi" data-cursor="link">
+        <svg viewBox="0 0 80 92" aria-hidden="true">
+          <ellipse class="m-shadow" cx="40" cy="88" rx="18" ry="3" />
+          <g class="m-legs">
+            <path d="M31 68 L29 82" /><path d="M49 68 L51 82" />
+            <ellipse cx="27" cy="83" rx="6" ry="3.2" /><ellipse cx="53" cy="83" rx="6" ry="3.2" />
+          </g>
+          <g class="m-body">
+            <path class="m-arm-l" d="M14 46 Q5 52 8 61" />
+            <g class="m-arm-r"><path d="M66 44 Q76 36 74 26" /><circle cx="74" cy="24" r="4.2" /></g>
+            <rect x="12" y="20" width="56" height="50" rx="11" class="m-key" />
+            <rect x="18" y="22" width="44" height="38" rx="8" class="m-face" />
+            <g class="m-eyes">
+              <g class="m-eye"><ellipse cx="32" cy="38" rx="4.6" ry="5.4" fill="#181616" /><circle class="m-pupil" cx="33.3" cy="36.4" r="1.6" fill="#fff" /></g>
+              <g class="m-eye"><ellipse cx="48" cy="38" rx="4.6" ry="5.4" fill="#181616" /><circle class="m-pupil" cx="49.3" cy="36.4" r="1.6" fill="#fff" /></g>
+            </g>
+            <path d="M33 48 Q40 55 47 48" class="m-mouth" />
+            <text x="58" y="31" class="m-q">Q</text>
+          </g>
+        </svg>
+        <span class="m-bubble mono">hi!</span>
+      </button>
+    </div>
+    <div class="h-cell h-tag h-tag-l"><span class="split-up">Branding + Web + Motion</span></div>
+    <div class="h-cell h-tag h-tag-r"><span class="split-up">Design That Talks Back</span></div>
+    <div class="h-cell h-cta">
+      <a href="#/contact" class="cta" data-magnetic>
+        <span class="cta-label"><span class="roll">Start A Project</span></span>
+        <span class="cta-x" aria-hidden="true"><i></i><i></i></span>
+      </a>
+    </div>
+    <div class="h-cell h-e1"></div>
+    <div class="h-cell h-e2"></div>
+  </header>
+
+  <!-- About panel -->
+  <aside id="about" aria-hidden="true">
+    <div class="ab-scroll">
+      <h2 class="ab-title"><span class="lift">We Are Qwerty</span></h2>
+      <div class="ab-copy lift">
+        <p>Qwerty Labs is an experimental, bird’s-eye view of our studio — a field of brands, products and digital experiences laid out on one endless grid. Drag, scroll or just drift.</p>
+        <p>We partner with teams that have something worth building, from first-round startups to category leaders starting a new chapter. Every brand deserves its own voice.</p>
+        <p>Click any cluster to fly in for a closer look.</p>
+      </div>
+      <div class="ab-services" id="ab-services"></div>
+    </div>
+  </aside>
+
+  <!-- Contact panel -->
+  <section id="contact" aria-hidden="true">
+    <div class="ct-left">
+      <h2 class="ct-title"><span class="lift">Big idea? You know</span><span class="lift">where to find us.</span></h2>
+      <div class="ct-grid">
+        <div class="lift">
+          <p>Book a 30-minute intro call to talk through your idea and how we can help bring it to life.</p>
+          <p>Prefer email? We read every message and reply within two working days.</p>
+        </div>
+        <div class="ct-links mono lift">
+          <a href="#" class="roll">+91 00000 00000</a>
+          <a href="#" class="roll">hello@qwertylabs.studio</a>
+          <span class="sp"></span>
+          <a href="#" class="roll">Instagram</a>
+          <a href="#" class="roll">LinkedIn</a>
+          <a href="#" class="roll">X</a>
+        </div>
+      </div>
+      <svg class="globe" viewBox="-110 -110 220 220" aria-hidden="true"><g id="globe-g"></g></svg>
+    </div>
+    <form class="ct-form" id="ct-form" novalidate>
+      <label class="fld lift"><input name="name" required placeholder=" " /><span>Name *</span></label>
+      <label class="fld lift"><input name="email" type="email" required placeholder=" " /><span>Email *</span></label>
+      <label class="fld lift"><input name="company" required placeholder=" " /><span>Company *</span></label>
+      <label class="fld lift"><input name="phone" required placeholder=" " /><span>Phone Number *</span></label>
+      <div class="fld sel lift" id="budget" data-value="">
+        <button type="button" class="sel-btn"><span class="sel-val">Budget *</span>
+          <svg viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" /></svg></button>
+        <ul class="sel-list">
+          <li data-v="Under ₹20L">Under ₹20L</li><li data-v="₹20L – ₹40L">₹20L – ₹40L</li>
+          <li data-v="₹40L – ₹80L">₹40L – ₹80L</li><li data-v="₹80L+">₹80L+</li>
+        </ul>
+      </div>
+      <label class="fld area lift"><textarea name="msg" rows="5" placeholder=" "></textarea><span>A brief description of your project is always best :)</span></label>
+      <button class="submit lift" type="submit" data-magnetic><span class="roll">Let’s Connect!</span></button>
+      <p class="ct-ok mono" aria-live="polite"></p>
+    </form>
+    <div class="ct-right">
+      <svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0 L23 15 L40 20 L23 25 L20 40 L17 25 L0 20 L17 15 Z" /></svg>
+      <p class="mono">Made for<br />bold<br />brands with<br />big plans</p>
+    </div>
+  </section>
+
+  <!-- Project overlay: the hero is the clicked cluster itself -->
+  <section id="project" aria-hidden="true">
+    <div class="pj-scroll" id="pj-scroll">
+      <div class="pj-hero">
+        <div class="pj-cl" id="pj-cl"></div>
+        <div class="pj-strip" id="pj-strip">
+          <span class="pj-strip-name" id="pj-strip-name"></span>
+          <span class="mono pj-strip-meta" id="pj-strip-meta"></span>
+          <span class="mono pj-hint">Scroll <i>↓</i></span>
+        </div>
+      </div>
+      <div class="pj-info">
+        <div class="pj-left">
+          <p class="mono pj-eyebrow" id="pj-eyebrow"></p>
+          <h1 class="pj-title" id="pj-title"></h1>
+        </div>
+        <div class="pj-right">
+          <p class="pj-desc" id="pj-desc"></p>
+          <dl class="pj-meta" id="pj-meta"></dl>
+        </div>
+      </div>
+      <div class="pj-row pj-r3"><figure data-v="6" data-seed="1"></figure><figure data-v="7" data-seed="1"></figure></div>
+      <div class="pj-row pj-r4"><figure data-v="2" data-seed="2"></figure></div>
+      <a class="pj-next" id="pj-next" href="#">
+        <span class="mono">Next project</span>
+        <span class="pj-next-name" id="pj-next-name"></span>
+        <div class="pj-next-thumb" id="pj-next-thumb"></div>
+      </a>
+    </div>
+  </section>
+
+  <button id="badge" aria-label="Back to the grid" data-magnetic>
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs><path id="circ" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" /></defs>
+      <circle cx="50" cy="50" r="48" class="bd-bg" />
+      <g class="bd-rot"><text><textPath href="#circ">BACK TO LABS • BACK TO LABS • BACK TO LABS •</textPath></text></g>
+      <text x="50" y="58" text-anchor="middle" class="bd-q">Q</text>
+    </svg>
+  </button>
+
+  <!-- Ticker -->
+  <div id="ticker"><div class="tk-track mono" id="tk-track"></div></div>
+
+  <!-- Cursor -->
+  <div id="cursor" aria-hidden="true">
+    <div class="c-ring"><span class="c-text">View</span></div>
+    <div class="c-dot"></div>
+    <div class="c-pill"><span class="c-pill-in"></span></div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
