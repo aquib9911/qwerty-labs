@@ -32,3 +32,4 @@ Open http://localhost:5173
 - **Click:** a red ripple spreads out from the cluster, then the camera dives straight down onto it. The cluster becomes the project page's hero (the DOM tiles are laid out at the cluster's exact proportions, so the handoff is seamless).
 - **Project page:** the title rises letter by letter, the info rows stagger in, gallery images reveal with a clip wipe and parallax, and a thumbnail of the next project trails the cursor.
 - **Leaving a project:** the page scrolls back to the top, cross-fades into 3D, and the camera rises back to the grid.
+- **Phones:** a taller, steeper camera so the grid fills portrait screens and rotates smoothly to landscape; taps open the exact cluster you touched; the header button wraps to two lines on narrow screens; the back badge tucks away while you scroll down a project; the next project shows as a static card; form fields are 16px so iOS doesn't zoom in.

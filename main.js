@@ -35,7 +35,10 @@ const SETS = [
   { variants: [6, 5, 2, 4, 7, 3], seed: 3 },
 ];
 
-const VIEW = { curve: 0.017, camX: 0, camY: 5.0, camZ: 5.6, lookX: 0, lookZ: -2.6, zc: -5, focusT: 0 };
+const VIEW_WIDE = { curve: 0.017, camX: 0, camY: 5.0, camZ: 5.6, lookX: 0, lookZ: -2.6, zc: -5, focusT: 0 };
+// portrait phones: higher, steeper camera so the field starts right under the header and more clusters fit
+const VIEW_TALL = { curve: 0.011, camX: 0, camY: 9.0, camZ: 6.6, lookX: 0, lookZ: -2.4, zc: -5, focusT: 0 };
+const view = () => (innerWidth / innerHeight < 1 ? VIEW_TALL : VIEW_WIDE);
 const INTRO_FROM = { curve: 0.05, camX: 0, camY: 11.5, camZ: 4.2, lookX: 0, lookZ: -1.4, zc: -5, focusT: 0 };
 const FOCUS_Z = 0;
 
@@ -449,7 +452,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (!state.dragging) return;
-  if (Math.hypot(e.clientX - state.dragStart.x, e.clientY - state.dragStart.y) > 6) state.moved = true;
+  if (Math.hypot(e.clientX - state.dragStart.x, e.clientY - state.dragStart.y) > (e.pointerType === 'touch' ? 10 : 6)) state.moved = true;
   const h = hitSurface(e.clientX, e.clientY);
   if (h && state.dragStart.hit) {
     const px = target.x, py = target.y;
@@ -463,7 +466,9 @@ function endDrag() {
   state.dragging = false;
   canvas.style.cursor = '';
   if (!state.moved) {
-    const h = hitSurface(mouse.x, mouse.y);
+    // use where the finger/mouse went down: on touch screens a tap fires no pointermove,
+    // so the last known mouse position can belong to an earlier tap
+    const h = hitSurface(state.dragStart.x, state.dragStart.y);
     const c = h && cellAt(h);
     if (c && c.cluster >= 0) { openProject(c.cluster); return; }
   }
@@ -621,10 +626,10 @@ $$('[data-magnetic]').forEach((el) => {
 $$('.roll').forEach((el) => {
   const text = el.textContent.trim();
   el.setAttribute('aria-label', text);
-  el.innerHTML = [...text].map((ch, i) => {
-    const c = ch === ' ' ? ' ' : ch;
-    return `<span class="ch" style="--i:${i}" data-ch="${c}" aria-hidden="true"><span>${c}</span></span>`;
-  }).join('');
+  // letters are grouped per word so narrow buttons can wrap between words (never mid-word)
+  let i = 0;
+  const chSpan = (ch) => `<span class="ch" style="--i:${i++}" data-ch="${ch}" aria-hidden="true"><span>${ch}</span></span>`;
+  el.innerHTML = text.split(' ').map((word) => `<span class="rw">${[...word].map(chSpan).join('')}</span>`).join(chSpan(' '));
 });
 
 /* =========================================================
@@ -791,7 +796,7 @@ function paintCanvas(box, p, variant, seed, aspect) {
 
 function buildProject(p, cl) {
   pjScroll.scrollTop = 0;
-  document.body.classList.remove('pj-scrolled');
+  document.body.classList.remove('pj-scrolled', 'pj-reading'); lastScrollTop = 0;
   const pi = PROJECTS.indexOf(p);
   // hero = the cluster itself, using the artwork currently showing on each 3D tile
   pjCl.innerHTML = '';
@@ -850,8 +855,15 @@ function updateParallax() {
     el.style.transform = `translate3d(0, ${(-c * r.height * 0.1).toFixed(1)}px, 0)`;
   });
 }
+let lastScrollTop = 0;
 pjScroll.addEventListener('scroll', () => {
-  document.body.classList.toggle('pj-scrolled', pjScroll.scrollTop > 40);
+  const st = pjScroll.scrollTop;
+  document.body.classList.toggle('pj-scrolled', st > 40);
+  // phones: tuck the back badge away while reading down, bring it back on any scroll up
+  if (Math.abs(st - lastScrollTop) > 6) {
+    document.body.classList.toggle('pj-reading', st > lastScrollTop && st > 160);
+    lastScrollTop = st;
+  }
   // fallback for fast jumps that skip past the observer threshold
   if (document.body.classList.contains('project-shown')) {
     $$('#project .pj-row figure:not(.in), #project .pj-info:not(.in)').forEach((el) => {
@@ -878,7 +890,7 @@ async function flyToProject(cl) {
   if (state.project) {
     await leavePage();
     if (my !== state.seq) return;
-    await tw(S, VIEW, 1000, easeInOut);
+    await tw(S, view(), 1000, easeInOut);
     if (my !== state.seq) return;
   }
   state.project = p; state.focusCluster = cl.id;
@@ -910,7 +922,7 @@ async function closeProject() {
   setCursor(null);
   if (document.body.classList.contains('project-shown')) await leavePage();
   if (my !== state.seq) return;
-  await tw(S, VIEW, 1400, easeInOutQuint);
+  await tw(S, view(), 1400, easeInOutQuint);
   if (my !== state.seq) return;
   state.locked = false; state.focusCluster = -1; tileMat.uniforms.uFocus.value = -1;
   target.copy(offset);
@@ -990,7 +1002,7 @@ function introUpdate(t) {
 
   // field takes over
   gridMat.uniforms.uAlpha.value = easeOut(seg(t, ...T.field));
-  if (!camStarted && t >= T.camStart) { camStarted = true; tween(S, VIEW, 2600, easeOut); }
+  if (!camStarted && t >= T.camStart) { camStarted = true; tween(S, view(), 2600, easeOut); }
   shared.uRedT.value = t < T.red[0] ? seg(t, T.field[0], T.field[1]) : 1 - easeInOut(seg(t, ...T.red));
   tileMat.uniforms.uIntro.value = Math.max(0, (t - T.tiles) * 1.15);
 }
@@ -1008,7 +1020,14 @@ function resize() {
   camera.setViewOffset(w, h, 0, -headerH() * 0.35, w, h);
   if (state.introDone) placeBrand(headerH() / 2);
   if (state.project && !state.flyP) { Object.assign(S, focusState()); updateParallax(); }
+  // rotating a phone swaps between the portrait and landscape grid cameras
+  const tall = w / h < 1;
+  if (tall !== lastTall) {
+    lastTall = tall;
+    if (state.introDone && !state.project && !state.locked && !state.flyP) tween(S, view(), 700, easeOut);
+  }
 }
+let lastTall = innerWidth / innerHeight < 1;
 addEventListener('resize', resize);
 
 /* =========================================================
